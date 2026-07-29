@@ -1,4 +1,4 @@
-"""Transactional incident and event ledger for IncidentLens."""
+"""Transactional incident and event ledger for API support incidents."""
 from __future__ import annotations
 
 import json

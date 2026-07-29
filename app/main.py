@@ -1,4 +1,4 @@
-"""IncidentLens API: safe diagnosis, incident ownership, and audit history."""
+"""API incident triage: safe diagnosis, ownership, and audit history."""
 from __future__ import annotations
 
 import os
@@ -18,7 +18,7 @@ ROOT = Path(__file__).parent.parent
 RUNBOOKS = ROOT / "runbooks"
 DATABASE = Path(os.getenv("INCIDENTLENS_DATABASE", str(ROOT / "incidentlens.sqlite3")))
 store = IncidentStore(DATABASE)
-app = FastAPI(title="IncidentLens", version="2.0.0")
+app = FastAPI(title="API Incident Triage", version="2.0.0")
 
 Status = Literal["new", "investigating", "monitoring", "resolved"]
 ALLOWED_TRANSITIONS = {
