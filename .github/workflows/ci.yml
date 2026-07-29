@@ -29,13 +29,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Build container
-        run: docker build --tag incidentlens:ci .
+        run: docker build --tag api-incident-triage:ci .
       - name: Smoke-test container
         run: |
-          docker run --detach --name incidentlens-ci --publish 8000:8000 incidentlens:ci
+          docker run --detach --name api-incident-triage-ci --publish 8000:8000 api-incident-triage:ci
           for attempt in {1..15}; do
             curl --fail http://127.0.0.1:8000/health && exit 0
             sleep 1
           done
-          docker logs incidentlens-ci
+          docker logs api-incident-triage-ci
           exit 1

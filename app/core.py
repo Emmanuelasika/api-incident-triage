@@ -1,4 +1,4 @@
-"""Pure diagnosis, redaction, and priority logic for IncidentLens."""
+"""Pure diagnosis, redaction, and priority logic for API incidents."""
 from __future__ import annotations
 
 import hashlib
