@@ -32,12 +32,21 @@ def test_project_site_has_complete_navigation_and_substantial_styles() -> None:
     assert (ROOT / "docs" / ".nojekyll").exists()
 
 
-def test_project_site_distinguishes_unsafe_and_sanitized_evidence() -> None:
+def test_project_site_tells_the_full_incident_response_story() -> None:
     html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
     css = (ROOT / "docs" / "site.css").read_text(encoding="utf-8")
 
-    assert 'class="code-window danger-window"' in html
-    assert 'class="code-window safe-window"' in html
-    assert 'class="secret"' in html
-    assert 'class="safe-value"' in html
+    assert "incoming-request.json" in html
+    assert "safe-evidence.json" in html
+    assert "redaction-gate" in html
+    assert "INC_7B42C8A1" in html
+    assert "incident-hero.webp" in html
+    assert "incident-timeline.webp" in html
     assert "--green:" in css and "--amber:" in css and "--red:" in css
+
+
+def test_project_site_ships_its_original_visual_assets() -> None:
+    assets = ROOT / "docs" / "assets"
+
+    assert (assets / "incident-hero.webp").stat().st_size > 40_000
+    assert (assets / "incident-timeline.webp").stat().st_size > 40_000

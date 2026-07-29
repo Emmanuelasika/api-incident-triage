@@ -4,102 +4,82 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Safe, structured triage for common API support incidents.">
+  <meta property="og:title" content="API Incident Triage">
+  <meta property="og:description" content="From report to owned response.">
+  <meta property="og:image" content="https://emmanuelasika.github.io/api-incident-triage/assets/incident-hero.webp">
   <title>API Incident Triage</title>
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <header class="site-header">
-    <a class="name" href="#top">API Incident Triage</a>
-    <nav><a href="#workspace">Workflow</a><a href="#example">Example</a><a href="#runbooks">Runbooks</a><a href="#start">Get started</a><a href="https://github.com/Emmanuelasika/api-incident-triage">GitHub ↗</a></nav>
-  </header>
+  <aside class="rail"><a href="#top" class="rail-brand">AIT</a><nav><a href="#intake"><i class="red"></i><span>Intake</span></a><a href="#workspace"><i class="amber"></i><span>Triage</span></a><a href="#runbooks"><i class="blue"></i><span>Response</span></a><a href="#evidence"><i class="green"></i><span>Outcome</span></a></nav><a class="rail-source" href="https://github.com/Emmanuelasika/api-incident-triage">GH↗</a></aside>
   <main id="top">
     <section class="hero">
-      <p class="eyebrow">Open-source support engineering project</p>
-      <h1>Turn an API error report into a safe, owned incident.</h1>
-      <p class="lead">Remove secrets, classify the likely failure, set priority, assign an owner, attach the right runbook, and keep an audit trail from first report to resolution.</p>
-      <div class="actions"><a class="button" href="#start">Run it locally</a><a href="#example">See a 429 example</a></div>
+      <header><span>OPEN SOURCE · API SUPPORT OPERATIONS</span><a href="#workspace">View incident 042 ↓</a></header>
+      <div class="hero-copy"><p>API Incident Triage</p><h1>From raw report<br>to <em>owned response.</em></h1><div class="hero-meta"><p>Redact secrets. Classify the failure. Assign the investigation. Preserve the decisions.</p><a href="#start">Run locally →</a></div></div>
+      <figure><img src="assets/incident-hero.webp" alt="An API incident moving from unsafe raw evidence through redaction, investigation, ownership and safe resolution"><figcaption><span>THE INCIDENT CHAIN</span><b>evidence → redaction → diagnosis → owner → runbook → resolution</b></figcaption></figure>
     </section>
 
-    <section class="intro">
-      <h2>Why I built it</h2>
-      <p>API escalations often arrive as screenshots, copied credentials, and “please investigate.” Engineering still has to ask for the time window, request ID, impact, owner, and reproduction details.</p>
-      <p>This project shows a better handoff. It keeps useful operational evidence, removes secret-shaped data before persistence, records the diagnosis as a hypothesis, and makes ownership and state changes explicit.</p>
-    </section>
-
-    <section id="workspace">
-      <div class="section-heading"><span>Workflow</span><h2>What happens to a report</h2></div>
-      <ol class="steps">
-        <li class="step-info"><b>Accept evidence</b><p>Symptom, status code, request ID, environment, impact, timing, retries, endpoint, region, and headers.</p></li>
-        <li class="step-danger"><b>Redact first</b><p>Secret-shaped keys and values are recursively replaced before anything is stored or exported.</p></li>
-        <li class="step-warning"><b>Diagnose</b><p>Deterministic rules produce a failure class, priority, confidence, suggested checks, and safe fingerprint.</p></li>
-        <li class="step-info"><b>Assign and investigate</b><p>The incident gets an owner and moves through guarded states with an actor and note for every change.</p></li>
-        <li class="step-success"><b>Learn from recurrence</b><p>Stable fingerprints group similar incidents even when individual request IDs are different.</p></li>
-      </ol>
-    </section>
-
-    <section id="example">
-      <div class="section-heading"><span>Worked example</span><h2>Imports start returning 429</h2></div>
-      <p>A customer reports that imports stop after concurrency reaches 20. They include an Authorization header, a request ID, six retries, and a <code>Retry-After: 30</code> response header.</p>
-      <div class="two-columns">
-        <div class="example-input"><h3><span class="badge badge-danger">Unsafe input</span> Create the incident</h3><div class="code-window danger-window"><div class="code-title"><span>incoming-request.json</span><small>contains a secret</small></div><pre class="code-json"><code>{
-  <span class="key">"owner"</span>: <span class="string">"platform-support"</span>,
-  <span class="key">"evidence"</span>: {
-    <span class="key">"symptom"</span>: <span class="string">"Imports return 429"</span>,
-    <span class="key">"status_code"</span>: <span class="number">429</span>,
-    <span class="key">"request_id"</span>: <span class="string">"req_7c19f2"</span>,
-    <span class="key">"environment"</span>: <span class="string">"production"</span>,
-    <span class="key">"authorization"</span>: <span class="secret">"Bearer secret"</span>
-  }
-}</code></pre></div></div>
-        <div class="example-safe"><h3><span class="badge badge-success">Sanitized</span> Useful result</h3><div class="code-window safe-window"><div class="code-title"><span>incident-response.json</span><small>safe to persist</small></div><pre class="code-json"><code>{
-  <span class="key">"classification"</span>: <span class="string">"rate_limit"</span>,
-  <span class="key">"priority"</span>: <span class="warning-value">"P2"</span>,
-  <span class="key">"confidence"</span>: <span class="string">"high"</span>,
-  <span class="key">"owner"</span>: <span class="string">"platform-support"</span>,
+    <section id="intake" class="intake">
+      <div class="chapter"><span>01</span><p>TRUST BOUNDARY</p><h2>The report arrives useful<br>and unsafe.</h2></div>
+      <div class="evidence-pair">
+        <article class="raw"><header><div><i></i><b>incoming-request.json</b></div><span>UNSAFE</span></header><pre><code>{
+  <span class="key">"symptom"</span>: <span class="string">"Imports return 429"</span>,
   <span class="key">"request_id"</span>: <span class="string">"req_7c19f2"</span>,
+  <span class="key">"environment"</span>: <span class="string">"production"</span>,
+  <span class="key">"authorization"</span>: <span class="secret">"Bearer customer-secret"</span>,
+  <span class="key">"retry-after"</span>: <span class="number">30</span>
+}</code></pre></article>
+        <div class="redaction-gate"><span>RECURSIVE</span><b>REDACT</b><i>→</i><small>before persistence</small></div>
+        <article class="safe"><header><div><i></i><b>safe-evidence.json</b></div><span>SANITIZED</span></header><pre><code>{
+  <span class="key">"symptom"</span>: <span class="string">"Imports return 429"</span>,
+  <span class="key">"request_id"</span>: <span class="string">"req_7c19f2"</span>,
+  <span class="key">"environment"</span>: <span class="string">"production"</span>,
   <span class="key">"authorization"</span>: <span class="safe-value">"[REDACTED]"</span>,
-  <span class="key">"requires_human_approval"</span>: <span class="boolean">true</span>
-}</code></pre></div></div>
+  <span class="key">"retry-after"</span>: <span class="number">30</span>
+}</code></pre></article>
       </div>
-      <div class="story story-success">
-        <h3><span class="badge badge-success">Outcome</span> From one incident to a product improvement</h3>
-        <p>The operator confirms the returned limit headers, measures concurrency, and verifies bounded backoff. Later, the metrics endpoint shows fourteen incidents with the same safe fingerprint. That becomes evidence to improve concurrency guidance, rate-limit headers, and the SDK retry example—not just close another ticket.</p>
+      <div class="boundary-note"><b>What survives</b><p>The request ID, timing, environment, status and returned limit headers remain useful. The credential never reaches the incident ledger or export.</p></div>
+    </section>
+
+    <section id="workspace" class="workspace">
+      <div class="chapter light"><span>02</span><p>LIVE INCIDENT</p><h2>Every next step<br>has an owner.</h2></div>
+      <div class="incident-shell">
+        <div class="incident-top"><div><small>INCIDENT / INC_7B42C8A1</small><h3>Rate limit or concurrency pressure</h3></div><span class="priority">P2</span></div>
+        <div class="facts"><div><small>STATUS</small><b class="investigating">● Investigating</b></div><div><small>OWNER</small><b>platform-support</b></div><div><small>CONFIDENCE</small><b>High</b></div><div><small>FINGERPRINT</small><code>9d13a1e7b2c84f01</code></div></div>
+        <div class="incident-body">
+          <div class="timeline">
+            <article class="done"><time>10:42:08</time><i></i><div><b>Evidence sanitized</b><p>Authorization removed. Request ID preserved.</p></div></article>
+            <article class="done"><time>10:42:09</time><i></i><div><b>Failure classified</b><p>429 + production + high impact → P2.</p></div></article>
+            <article class="current"><time>10:43:02</time><i></i><div><b>Owner assigned</b><p>emmanuel → platform-support</p></div></article>
+            <article><time>10:45:19</time><i></i><div><b>Runbook active</b><p>Retry-After, concurrency and bounded backoff.</p></div></article>
+          </div>
+          <aside><span>OPERATOR NOTE</span><p>Confirmed <code>Retry-After=30</code>. Measuring import concurrency before changing client behavior.</p><div><b>Human approval required</b><small>Customer updates are never sent automatically.</small></div></aside>
+        </div>
       </div>
     </section>
 
-    <section id="runbooks">
-      <div class="section-heading"><span>Runbooks</span><h2>Five common API failure paths</h2></div>
-      <div class="plain-list">
-        <article class="runbook-danger"><code>401 / 403</code><div><h3>Authentication or authorization</h3><p>Check environment, project, role, scope, exposure, rotation, and safe metadata.</p></div></article>
-        <article class="runbook-warning"><code>429</code><div><h3>Rate-limit pressure</h3><p>Inspect <code>Retry-After</code>, concurrency, batching, caching, and bounded backoff.</p></div></article>
-        <article class="runbook-danger"><code>5xx</code><div><h3>Upstream or transient failure</h3><p>Correlate request IDs, region and status; retry only idempotent operations.</p></div></article>
-        <article class="runbook-warning"><code>&gt;15s</code><div><h3>Timeout or latency</h3><p>Compare percentiles, payload size, downstream dependencies, and deadlines.</p></div></article>
-        <article class="runbook-info"><code>other 4xx</code><div><h3>Invalid request or context</h3><p>Build a minimal reproduction and verify method, schema, content type, and limits.</p></div></article>
-      </div>
+    <section id="runbooks" class="runbooks">
+      <div class="chapter"><span>03</span><p>FOCUSED RESPONSE</p><h2>The diagnosis includes<br>the next check.</h2></div>
+      <div class="runbook-list"><article class="active"><header><code>429</code><b>Rate-limit pressure</b><span>ACTIVE</span></header><div><p>Inspect <code>Retry-After</code>, concurrency, batch size, caching and bounded backoff.</p><ul><li class="checked">Preserve request ID and UTC window</li><li class="checked">Confirm returned limit headers</li><li>Measure concurrent work</li><li>Verify retry ceiling and jitter</li></ul></div></article><article><header><code>401 / 403</code><b>Authentication</b><span>P1</span></header></article><article><header><code>5xx</code><b>Upstream failure</b><span>P2</span></header></article><article><header><code>&gt;15s</code><b>Latency</b><span>P2</span></header></article><article><header><code>4xx</code><b>Request contract</b><span>P3</span></header></article></div>
     </section>
 
-    <section id="architecture">
-      <div class="section-heading"><span>Architecture</span><h2>Redaction is the boundary</h2></div>
-      <div class="flow"><span class="flow-danger">Raw report</span><i>→</i><strong class="flow-warning">Recursive redaction</strong><i>→</i><span class="flow-info">Diagnosis</span><i>→</i><span class="flow-info">Incident ledger</span><i>→</i><span class="flow-info">Audit events</span><i>→</i><span class="flow-success">Safe export</span></div>
-      <p><code>app/core.py</code> owns redaction, classification, priority, and fingerprints. <code>app/store.py</code> owns the SQLite incident/event ledger. <code>app/main.py</code> owns the HTTP API and valid lifecycle transitions.</p>
+    <section id="evidence" class="pattern">
+      <img src="assets/incident-timeline.webp" alt="A signal moving from tangled red incident evidence through investigation and ownership to a green resolution">
+      <div class="pattern-copy"><p>04 · PRODUCT EVIDENCE</p><h2>One ticket resolves.<br>A pattern changes the product.</h2><p>Fourteen import incidents share the same safe fingerprint even though every request ID is different.</p><div class="fingerprint"><span>RECURRING FINGERPRINT</span><code>9d13a1e7b2c84f01</code><b>14 matches</b></div><div class="product-response"><span>PRODUCT RESPONSE</span><p>Publish concurrency guidance, return clearer limit headers, and add a bounded-backoff example to the SDK documentation.</p></div></div>
     </section>
 
-    <section id="start">
-      <div class="section-heading"><span>Get started</span><h2>Run the workspace</h2></div>
-      <div class="code-window"><div class="code-title"><span>Terminal</span><small>quick start</small></div><pre class="code-bash"><code><span class="prompt">$</span> <span class="command">git clone</span> https://github.com/Emmanuelasika/api-incident-triage.git
-<span class="prompt">$</span> <span class="command">cd</span> api-incident-triage
-<span class="prompt">$</span> <span class="command">python</span> <span class="flag">-m</span> venv .venv
-<span class="prompt">$</span> <span class="command">source</span> .venv/bin/activate
+    <section id="architecture" class="architecture">
+      <div><p>05 · SYSTEM</p><h2>Redaction is the architectural boundary.</h2></div>
+      <div class="system-map"><span class="danger">Raw report</span><i>→</i><b>Recursive redaction</b><i>→</i><span>Diagnosis</span><i>→</i><span>Incident ledger</span><i>→</i><span>Audit events</span><i>→</i><span class="resolved">Safe export</span></div>
+      <p><code>core.py</code> owns redaction, classification, priority and fingerprints. <code>store.py</code> owns the SQLite incident/event ledger. <code>main.py</code> owns the API and guarded lifecycle.</p>
+    </section>
+
+    <section id="start" class="start"><div><p>RUN THE CASE</p><h2>Start with one command.</h2><a href="https://github.com/Emmanuelasika/api-incident-triage">Explore the repository ↗</a></div><div class="terminal"><header><i></i><i></i><i></i><span>incident-triage</span></header><pre><code><span class="prompt">$</span> <span class="command">git clone</span> github.com/Emmanuelasika/api-incident-triage
 <span class="prompt">$</span> <span class="command">pip install</span> <span class="flag">-e</span> <span class="string">".[dev]"</span>
-<span class="prompt">$</span> <span class="command">uvicorn</span> app.main:app <span class="flag">--reload</span></code></pre></div>
-      <p>Open <code>http://localhost:8000</code> for the incident queue or <code>/docs</code> for the complete API.</p>
-    </section>
-
-    <section id="evidence" class="limits">
-      <h2>Production boundaries</h2>
-      <p>This reference implementation does not read production logs, page on-call engineers, or send customer messages. Real deployment needs authentication, RBAC, encryption, retention controls, migrations, backups, configurable policy, approved integrations, and monitored audit storage.</p>
-    </section>
+<span class="prompt">$</span> <span class="command">uvicorn</span> app.main:app <span class="flag">--reload</span>
+<span class="success">✓ incident workspace ready on :8000</span></code></pre></div></section>
+    <section class="limits"><b>PRODUCTION BOUNDARY</b><p>This reference implementation does not read production logs, page on-call engineers, or send customer messages. Real use needs authentication, RBAC, encrypted storage, retention controls, migrations, backups and approved integrations.</p></section>
   </main>
-  <footer><span>Built by Emmanuel Asika</span><a href="https://github.com/Emmanuelasika/api-incident-triage">View source on GitHub ↗</a></footer>
+  <footer><b>API Incident Triage</b><span>Built by Emmanuel Asika</span><a href="https://github.com/Emmanuelasika/api-incident-triage">Source ↗</a></footer>
 </body>
 </html>
